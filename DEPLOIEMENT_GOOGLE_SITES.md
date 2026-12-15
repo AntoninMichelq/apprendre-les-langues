@@ -1,4 +1,4 @@
-# Déployer « Apprendre le Japonais » sur Google Sites (`sites.google.com`)
+# Déployer « Apprendre les Langues » sur Google Sites (`sites.google.com`)
 
 ## Pourquoi passer par une URL intégrée (et non « Intégrer le code » brut) ?
 Google Sites impose une limite stricte de taille et une sandbox sur les blocs *Intégrer le code* qui bloquent les applications React modernes. Pour obtenir l'application complète avec ses 5 langues (Japonais, Espagnol, Coréen, Russe, Chinois), l'audio et la sauvegarde de compte dans Google Sites, il faut utiliser **Insérer → Intégrer → Par URL**.
@@ -34,7 +34,7 @@ Google Sites impose une limite stricte de taille et une sandbox sur les blocs *I
    npm run build
    ```
 2. Glissez-déposez simplement le dossier **`dist/`** sur [https://app.netlify.com/drop](https://app.netlify.com/drop) (ou lancez `npx vercel --prod`).
-3. Récupérez l'URL HTTPS générée (ex. `https://apprendre-le-japonais.netlify.app`).
+3. Récupérez l'URL HTTPS générée (ex. `https://apprendre-les-langues.netlify.app`).
 4. Dans **Google Sites**, cliquez sur **Insérer → Intégrer → Par URL**, collez cette URL HTTPS, étirez la zone d'affichage et publiez !
 
 > **Astuce sauvegarde sur Google Sites :** L'application embarque `safeStorage` (repli automatique si un navigateur bloque les cookies tiers dans l'iframe) et un **Code de synchronisation portable (`JPB2:...`)** dans le menu *Compte / Connexion* pour transférer votre compte et toute votre progression entre votre Google Site et votre navigateur local.

@@ -1,5 +1,5 @@
 /**
- * Google Apps Script bridge pour héberger « Apprendre le Japonais »
+ * Google Apps Script bridge pour héberger « Apprendre les Langues »
  * et l'intégrer directement dans Google Sites (Insérer > Intégrer > Par URL).
  *
  * Instructions rapides :
@@ -12,7 +12,7 @@
  */
 function doGet() {
   return HtmlService.createHtmlOutputFromFile('index')
-    .setTitle('Apprendre le Japonais & 4 Langues (ES, KO, RU, ZH) — Cap B1 ou B2')
+    .setTitle('Apprendre les Langues — Cap B1 ou B2 (5 langues)')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }

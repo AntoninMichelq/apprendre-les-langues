@@ -322,7 +322,7 @@ export function downloadProgressBackup(progress: UserProgress, label?: string): 
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `apprendre-le-japonais-${safeLabel}-${getTodayIsoDate()}.json`
+  a.download = `apprendre-les-langues-${safeLabel}-${getTodayIsoDate()}.json`
   document.body.appendChild(a)
   a.click()
   document.body.removeChild(a)

@@ -1,6 +1,10 @@
-# Apprendre le Japonais (+ Espagnol, Coréen, Russe & Chinois)
+# Apprendre les Langues — Japonais, Espagnol, Coréen, Russe & Chinois
 
 Application web d’apprentissage de langues 100 % francophone construite à partir des données et du cursus de [minato-jf.jp](https://minato-jf.jp/) (119 cours officiels analysés, 17 applications et 10 sites compagnons), enrichie d’un espace unifié pour l’**Espagnol**, le **Coréen**, le **Russe** et le **Chinois**.
+
+## Liens en ligne
+
+- **Application GitHub Pages** : [https://antoninmichelq.github.io/apprendre-les-langues/](https://antoninmichelq.github.io/apprendre-les-langues/)
 
 ## Fonctionnalités principales
 
