@@ -1,0 +1,7 @@
+node_modules/
+dist/
+dist-singlefile/
+scripts/.verify_bundle.mjs
+.DS_Store
+*.log
+__pycache__/
