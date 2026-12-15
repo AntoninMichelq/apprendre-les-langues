@@ -29,6 +29,7 @@ import {
 import { CurriculumView } from './views/CurriculumView'
 import { DashboardView } from './views/DashboardView'
 import { GrammarLabView } from './views/GrammarLabView'
+import { HomeHubView } from './views/HomeHubView'
 import { ImmersionLabView } from './views/ImmersionLabView'
 import { KanaLabView } from './views/KanaLabView'
 import { KanjiSrsView } from './views/KanjiSrsView'
@@ -49,6 +50,7 @@ export function App() {
   })
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings())
   const [activeLanguage, setActiveLanguage] = useState<StudyLanguage>('ja')
+  const [showHomeHub, setShowHomeHub] = useState(true)
   const [activeTab, setActiveTab] = useState<NavTab>('dashboard')
   const [selectedLessonId, setSelectedLessonId] = useState<string>(LESSONS[0].id)
   const [placementOpen, setPlacementOpen] = useState(false)
@@ -412,6 +414,19 @@ export function App() {
     }
   }
 
+  const handleUpdateAllTargetLevels = (level: TargetLevel) => {
+    setProgress((p) => ({
+      ...p,
+      targetLevel: level,
+      worldLanguages: {
+        es: { ...p.worldLanguages.es, targetLevel: level },
+        ko: { ...p.worldLanguages.ko, targetLevel: level },
+        ru: { ...p.worldLanguages.ru, targetLevel: level },
+        zh: { ...p.worldLanguages.zh, targetLevel: level },
+      },
+    }))
+  }
+
   // Due count badge for active language
   const activeDueCount =
     activeLanguage === 'ja'
@@ -429,40 +444,56 @@ export function App() {
       : progress.worldLanguages[activeLanguage].targetLevel
 
   return (
-    <div className="min-h-screen flex bg-[var(--bg-canvas)] text-[var(--text-ink)]">
-      <Sidebar
-        activeLanguage={activeLanguage}
-        onSelectLanguage={(lang) => {
-          setActiveLanguage(lang)
-          setActiveTab('dashboard')
-        }}
-        activeTab={activeTab}
-        onSelectTab={setActiveTab}
-        targetLevel={displayedTargetLevel}
-        dueCount={activeDueCount}
-        activeAccount={activeAccount}
-        onOpenPlacement={() => setPlacementOpen(true)}
-        onOpenAccountModal={() => setAccountModalOpen(true)}
-      />
-
-      <div className="flex-1 min-w-0 flex flex-col pb-20 lg:pb-8">
-        <TopBar
-          activeLanguage={activeLanguage}
+    <>
+      {showHomeHub ? (
+        <HomeHubView
+          progress={progress}
+          activeAccount={activeAccount}
+          settings={settings}
           onSelectLanguage={(lang) => {
             setActiveLanguage(lang)
             setActiveTab('dashboard')
+            setShowHomeHub(false)
           }}
-          currentLevel={displayedCurrentLevel}
-          targetLevel={displayedTargetLevel}
-          onUpdateTargetLevel={handleUpdateActiveTargetLevel}
-          xp={progress.xp}
-          streakDays={progress.streakDays}
-          settings={settings}
-          activeAccount={activeAccount}
-          lastSavedAt={lastSavedAt}
-          onToggleSetting={toggleSetting}
+          onUpdateAllTargetLevels={handleUpdateAllTargetLevels}
+          onToggleDarkMode={() => toggleSetting('darkMode')}
           onOpenAccountModal={() => setAccountModalOpen(true)}
         />
+      ) : (
+        <div className="min-h-screen flex bg-[var(--bg-canvas)] text-[var(--text-ink)]">
+          <Sidebar
+            activeLanguage={activeLanguage}
+            onSelectLanguage={(lang) => {
+              setActiveLanguage(lang)
+              setActiveTab('dashboard')
+            }}
+            onGoHome={() => setShowHomeHub(true)}
+            activeTab={activeTab}
+            onSelectTab={setActiveTab}
+            targetLevel={displayedTargetLevel}
+            dueCount={activeDueCount}
+            activeAccount={activeAccount}
+            onOpenPlacement={() => setPlacementOpen(true)}
+            onOpenAccountModal={() => setAccountModalOpen(true)}
+          />
+
+          <div className="flex-1 min-w-0 flex flex-col pb-20 lg:pb-8">
+            <TopBar
+              activeLanguage={activeLanguage}
+              onSelectLanguage={(lang) => {
+                setActiveLanguage(lang)
+                setActiveTab('dashboard')
+              }}
+              onGoHome={() => setShowHomeHub(true)}
+              currentLevel={displayedCurrentLevel}
+              targetLevel={displayedTargetLevel}
+              onUpdateTargetLevel={handleUpdateActiveTargetLevel}
+              settings={settings}
+              activeAccount={activeAccount}
+              lastSavedAt={lastSavedAt}
+              onToggleSetting={toggleSetting}
+              onOpenAccountModal={() => setAccountModalOpen(true)}
+            />
 
         <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
           {activeLanguage === 'ja' ? (
@@ -473,10 +504,6 @@ export function App() {
                   activeAccount={activeAccount}
                   lastSavedAt={lastSavedAt}
                   onNavigate={setActiveTab}
-                  onSelectLanguage={(lang) => {
-                    setActiveLanguage(lang)
-                    setActiveTab('dashboard')
-                  }}
                   onSelectLesson={(id) => {
                     setSelectedLessonId(id)
                     setActiveTab('curriculum')
@@ -579,6 +606,8 @@ export function App() {
           )}
         </main>
       </div>
+    </div>
+      )}
 
       <PlacementModal
         isOpen={placementOpen}
@@ -615,7 +644,7 @@ export function App() {
           {toast}
         </div>
       )}
-    </div>
+    </>
   )
 }
 

@@ -9,7 +9,6 @@ import {
   ChevronUp,
   Compass,
   ExternalLink,
-  Flame,
   Headphones,
   Info,
   Layers,
@@ -19,10 +18,8 @@ import {
   Play,
   Plus,
   RefreshCw,
-  ShieldCheck,
   Sparkles,
   Target,
-  UserPlus,
   Volume2,
 } from 'lucide-react'
 import { DrawingCanvas } from '../components/DrawingCanvas'
@@ -109,7 +106,8 @@ export const WorldLanguageWorkspace: React.FC<WorldLanguageWorkspaceProps> = ({
   const [showTransFr, setShowTransFr] = useState(false)
   const [readingAnswers, setReadingAnswers] = useState<Record<string, number>>({})
   const [readingSubmitted, setReadingSubmitted] = useState(false)
-  const [showOutcomes, setShowOutcomes] = useState(true)
+  const [showOutcomes, setShowOutcomes] = useState(false)
+  const [showPlanner, setShowPlanner] = useState(false)
 
   const langMeta = STUDY_LANGUAGE_META[pack.id]
   const hoursToB1 = useMemo(
@@ -213,220 +211,79 @@ export const WorldLanguageWorkspace: React.FC<WorldLanguageWorkspaceProps> = ({
           : `Calendrier vers B1 (~${hoursToB1} h) et B2 (~${hoursToB2} h)`
 
     return (
-      <div className="space-y-5">
-        {/* Row 1: Asymmetric Bento Hero (8 cols Hero + 4 cols Today Focus) */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-          <div className="lg:col-span-8 surface-card bento-hero p-6 flex flex-col justify-between gap-4">
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <span
-                  className="hanko-seal px-2.5 py-0.5 text-xs gap-1.5"
-                  style={{ borderColor: langMeta.accentHex, color: langMeta.accentHex }}
-                >
-                  <span>{langMeta.scriptMonogram}</span>
-                  <span>
-                    {pack.nameFr} · Cap {targetLabel}
-                  </span>
+      <div className="space-y-4">
+        {/* 1. Primary Action Card */}
+        <section className="surface-card bento-hero p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div className="space-y-2.5 max-w-2xl">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className="hanko-seal px-2.5 py-0.5 text-xs gap-1.5"
+                style={{ borderColor: langMeta.accentHex, color: langMeta.accentHex }}
+              >
+                <span>{langMeta.scriptMonogram}</span>
+                <span>
+                  {pack.nameFr} · Cap {targetLabel}
                 </span>
-                <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-[var(--bg-surface)]/80 text-[var(--indigo-aizome)] border border-[var(--border-subtle)]">
-                  {activeExamLabel}
-                </span>
-                <span className="text-xs font-medium text-[var(--text-ink-muted)]">
-                  {pack.officialPlatform.name}
-                </span>
-              </div>
-
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
-                {pack.id === 'es' ? 'Apprendre l’Espagnol' : `Apprendre le ${pack.nameFr}`} ({pack.nativeName}) — Objectif {targetLabel}
-              </h1>
-
-              <p className="text-sm text-[var(--text-ink-muted)] leading-relaxed max-w-2xl">
-                {pack.objectiveSummaryFr}
-              </p>
-
-              {/* Explicit 3-choice Target Selector */}
-              <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                <span className="text-xs font-bold text-[var(--text-ink-muted)]">
-                  Choisir votre objectif :
-                </span>
-                <div
-                  className="segmented-control"
-                  role="group"
-                  aria-label="Choisir entre B1, B2 ou les deux"
-                >
-                  {TARGET_LEVEL_OPTIONS.map((opt) => {
-                    const active = langProgress.targetLevel === opt.value
-                    return (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        onClick={() => onUpdateTargetLevel(pack.id, opt.value)}
-                        aria-pressed={active}
-                        className={`segmented-pill ${active ? 'segmented-pill-active' : ''}`}
-                      >
-                        {opt.label}
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
+              </span>
+              <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-[var(--bg-surface)]/80 text-[var(--indigo-aizome)] border border-[var(--border-subtle)]">
+                {activeExamLabel}
+              </span>
+              <span className="text-xs font-medium text-[var(--text-ink-muted)]">
+                Niveau actuel : {langProgress.currentLevel}
+              </span>
             </div>
 
-            {/* Tinted Outcomes Block (Progressive Disclosure) */}
-            <div className="rounded-xl bg-[var(--bg-surface)]/75 p-3.5 space-y-2 border border-[var(--border-subtle)]">
-              <button
-                type="button"
-                onClick={() => setShowOutcomes((v) => !v)}
-                className="w-full flex items-center justify-between text-xs font-extrabold uppercase tracking-wider text-[var(--indigo-aizome)] cursor-pointer"
-              >
-                <span className="flex items-center gap-1.5">
-                  <Target className="w-4 h-4" />
-                  Votre objectif {targetLabel} en {pack.nameFr}
-                </span>
-                {showOutcomes ? (
-                  <ChevronUp className="w-4 h-4 text-[var(--text-ink-muted)]" />
-                ) : (
-                  <ChevronDown className="w-4 h-4 text-[var(--text-ink-muted)]" />
-                )}
-              </button>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+              <span>{pack.id === 'es' ? 'Apprendre l’Espagnol' : `Apprendre le ${pack.nameFr}`}</span>
+              <span className="text-lg sm:text-xl font-semibold text-[var(--text-ink-muted)] whitespace-nowrap">
+                {pack.nativeName}
+              </span>
+            </h1>
 
-              {showOutcomes && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs sm:text-sm">
-                  {pack.concreteOutcomes.map((out, i) => (
-                    <div key={i} className="flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[var(--matcha-ok)] shrink-0 mt-0.5" />
-                      <span className="leading-snug">{out}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* CTA Row */}
-            <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedLessonId(nextLesson.id)
-                  onNavigate('curriculum')
-                }}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--indigo-aizome)] text-white text-sm font-bold hover:opacity-95 transition-opacity cursor-pointer"
-              >
-                Commencer : {nextLesson.level} · Leçon {nextLesson.number}
-                <ArrowRight className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('kana')}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-sm font-semibold hover:border-[var(--indigo-aizome)]/50 transition-colors cursor-pointer"
-              >
-                {pack.scriptTabTitle}
-              </button>
-            </div>
+            <p className="text-sm text-[var(--text-ink-muted)]">
+              Prochaine étape :{' '}
+              <strong className="text-[var(--text-ink)]">
+                Leçon {nextLesson.number} ({nextLesson.level})
+              </strong>{' '}
+              — {nextLesson.title}
+            </p>
           </div>
 
-          {/* Right Focus Tile: Session du jour */}
-          <div className="lg:col-span-4 surface-card p-5 flex flex-col justify-between gap-4">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-ink-muted)] flex items-center gap-1.5">
-                  <Flame className="w-4 h-4 text-[var(--vermilion-hanko)]" />
-                  Session du jour
-                </span>
-                <span className="text-xs font-bold text-[var(--vermilion-hanko)] kpi-value">
-                  {goalPct}%
-                </span>
-              </div>
-
-              <div>
-                <div className="flex items-baseline gap-1.5">
-                  <span className="text-3xl font-extrabold kpi-value">
-                    {progress.todayMinutes}
-                  </span>
-                  <span className="text-xs font-semibold text-[var(--text-ink-muted)]">
-                    / {progress.dailyGoalMinutes} min (partagé)
-                  </span>
-                </div>
-                <div className="mt-2 h-2 rounded-full bg-[var(--bg-surface-muted)] overflow-hidden">
-                  <div
-                    className="h-full bg-[var(--vermilion-hanko)] rounded-full transition-all"
-                    style={{ width: `${goalPct}%` }}
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="surface-muted p-3.5 space-y-2">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-[var(--text-ink-muted)]">
-                  SM-2 {pack.nameFr}
-                </span>
-                <span className="font-bold kpi-value text-[var(--yuzu-due)]">
-                  {srsStats.dueCount} due{srsStats.dueCount > 1 ? 's' : ''} · {srsStats.total} actives
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => onNavigate('kanji')}
-                className="w-full py-2 px-3 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-bold text-[var(--indigo-aizome)] hover:border-[var(--indigo-aizome)]/50 transition-colors cursor-pointer flex items-center justify-between"
-              >
-                <span>
-                  {srsStats.dueCount > 0 ? 'Réviser maintenant' : 'Ajouter du vocabulaire'}
-                </span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            <div className="space-y-2.5 pt-1 border-t border-[var(--border-subtle)]">
-              <div className="flex items-center justify-between text-xs font-semibold">
-                <span className="text-[var(--text-ink-muted)]">
-                  Série : <strong className="text-[var(--text-ink)] kpi-value">{progress.streakDays} j</strong>
-                </span>
-                <span className="font-bold text-[var(--indigo-aizome)] kpi-value">
-                  {progress.xp} XP · 5 langues
-                </span>
-              </div>
-
-              <button
-                type="button"
-                onClick={onOpenAccountModal}
-                className={`w-full px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 cursor-pointer transition-colors ${
-                  activeAccount
-                    ? 'bg-[var(--matcha-soft)] text-[var(--matcha-ok)]'
-                    : 'bg-[var(--indigo-soft)] text-[var(--indigo-aizome)] hover:opacity-90'
-                }`}
-              >
-                <span className="flex items-center gap-1.5 truncate">
-                  {activeAccount ? (
-                    <ShieldCheck className="w-4 h-4 shrink-0" />
-                  ) : (
-                    <UserPlus className="w-4 h-4 shrink-0" />
-                  )}
-                  <span className="truncate">
-                    {activeAccount
-                      ? `Sauvegardé (${activeAccount.username})`
-                      : 'Créer un compte · Sauvegarder'}
-                  </span>
-                </span>
-                <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-              </button>
-            </div>
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedLessonId(nextLesson.id)
+                onNavigate('curriculum')
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--indigo-aizome)] text-white text-sm font-bold hover:opacity-95 transition-opacity cursor-pointer"
+            >
+              {langProgress.completedLessonIds.length > 0 ? 'Continuer' : 'Commencer'} : {nextLesson.level} · Leçon {nextLesson.number}
+              <ArrowRight className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('kana')}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-sm font-semibold hover:border-[var(--indigo-aizome)]/50 transition-colors cursor-pointer"
+            >
+              {pack.scriptTabTitle}
+            </button>
           </div>
         </section>
 
-        {/* Row 2: 4 KPI Bento Cards (Miller's Law) */}
-        <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="surface-card p-4 space-y-2.5">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-ink-muted)]">
-              Écriture / Sons
+        {/* 2. 3 Essential Quick-Access Cards */}
+        <section className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <button
+            type="button"
+            onClick={() => onNavigate('kana')}
+            className="surface-card p-4 text-left hover:border-[var(--indigo-aizome)]/50 transition-colors cursor-pointer space-y-2.5"
+          >
+            <div className="flex items-center justify-between text-xs font-bold text-[var(--text-ink-muted)]">
+              <span>{pack.scriptTabTitle}</span>
+              <span className="kpi-value text-[var(--vermilion-hanko)]">{scriptPct}%</span>
             </div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-2xl font-extrabold kpi-value">
-                {langProgress.masteredScriptIds.length}
-              </span>
-              <span className="text-xs text-[var(--text-ink-muted)]">
-                / {pack.scriptItems.length} acquis
-              </span>
+            <div className="text-lg font-extrabold kpi-value">
+              {langProgress.masteredScriptIds.length} / {pack.scriptItems.length} acquis
             </div>
             <div className="h-1.5 rounded-full bg-[var(--bg-surface-muted)] overflow-hidden">
               <div
@@ -434,19 +291,19 @@ export const WorldLanguageWorkspace: React.FC<WorldLanguageWorkspaceProps> = ({
                 style={{ width: `${scriptPct}%` }}
               />
             </div>
-          </div>
+          </button>
 
-          <div className="surface-card p-4 space-y-2.5">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-ink-muted)]">
-              Leçons A1→B2
+          <button
+            type="button"
+            onClick={() => onNavigate('curriculum')}
+            className="surface-card p-4 text-left hover:border-[var(--indigo-aizome)]/50 transition-colors cursor-pointer space-y-2.5"
+          >
+            <div className="flex items-center justify-between text-xs font-bold text-[var(--text-ink-muted)]">
+              <span>Parcours A1→B2</span>
+              <span className="kpi-value text-[var(--indigo-aizome)]">{lessonPct}%</span>
             </div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-2xl font-extrabold kpi-value">
-                {langProgress.completedLessonIds.length}
-              </span>
-              <span className="text-xs text-[var(--text-ink-muted)]">
-                / {pack.lessons.length} validées
-              </span>
+            <div className="text-lg font-extrabold kpi-value">
+              {langProgress.completedLessonIds.length} / {pack.lessons.length} leçons
             </div>
             <div className="h-1.5 rounded-full bg-[var(--bg-surface-muted)] overflow-hidden">
               <div
@@ -454,17 +311,21 @@ export const WorldLanguageWorkspace: React.FC<WorldLanguageWorkspaceProps> = ({
                 style={{ width: `${lessonPct}%` }}
               />
             </div>
-          </div>
+          </button>
 
-          <div className="surface-card p-4 space-y-2.5">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-ink-muted)]">
-              Cartes SRS maîtrisées
-            </div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-2xl font-extrabold kpi-value">{srsStats.matureCount}</span>
-              <span className="text-xs text-[var(--text-ink-muted)]">
-                / {srsStats.total} actives ({srsStats.dueCount} dues)
+          <button
+            type="button"
+            onClick={() => onNavigate('kanji')}
+            className="surface-card p-4 text-left hover:border-[var(--indigo-aizome)]/50 transition-colors cursor-pointer space-y-2.5"
+          >
+            <div className="flex items-center justify-between text-xs font-bold text-[var(--text-ink-muted)]">
+              <span>Vocabulaire & SM-2</span>
+              <span className="kpi-value text-[var(--yuzu-due)]">
+                {srsStats.dueCount} à revoir
               </span>
+            </div>
+            <div className="text-lg font-extrabold kpi-value">
+              {srsStats.matureCount} / {srsStats.total} maîtrisées
             </div>
             <div className="h-1.5 rounded-full bg-[var(--bg-surface-muted)] overflow-hidden">
               <div
@@ -472,178 +333,238 @@ export const WorldLanguageWorkspace: React.FC<WorldLanguageWorkspaceProps> = ({
                 style={{ width: `${srsPct}%` }}
               />
             </div>
-          </div>
-
-          <div className="surface-card p-4 space-y-2.5">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-ink-muted)]">
-              Objectifs Can-do
-            </div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-2xl font-extrabold kpi-value">
-                {langProgress.checkedCanDoIds.length}
-              </span>
-              <span className="text-xs text-[var(--text-ink-muted)]">
-                / {totalCanDo} validés
-              </span>
-            </div>
-            <div className="h-1.5 rounded-full bg-[var(--bg-surface-muted)] overflow-hidden">
-              <div
-                className="h-full bg-[var(--matcha-ok)] rounded-full transition-all"
-                style={{ width: `${canDoPct}%` }}
-              />
-            </div>
-          </div>
+          </button>
         </section>
 
-        {/* Row 3: 4-stage Connected Progression Stepper */}
-        <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {pack.roadmapPhases.map((rp) => {
-            const lessonForLevel = pack.lessons.find((l) => l.level === rp.level)
-            const isDone =
-              lessonForLevel && langProgress.completedLessonIds.includes(lessonForLevel.id)
-            const isGoal = isLevelTargeted(rp.level, langProgress.targetLevel)
-            const isOptional = isLevelOptionalForTarget(rp.level, langProgress.targetLevel)
-            return (
-              <button
-                key={rp.phase}
-                type="button"
-                onClick={() => {
-                  if (lessonForLevel) setSelectedLessonId(lessonForLevel.id)
-                  onNavigate('curriculum')
-                }}
-                className={`p-3.5 rounded-2xl border text-left cursor-pointer transition-all ${
-                  isOptional ? 'opacity-60' : ''
-                } ${
-                  isDone
-                    ? 'border-[var(--matcha-ok)] bg-[var(--matcha-soft)]/50'
-                    : isGoal
-                      ? 'border-[var(--indigo-aizome)] bg-[var(--indigo-soft)]/70 shadow-xs'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--indigo-aizome)]/40'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-1 text-xs font-bold">
-                  <span className="text-[var(--indigo-aizome)]">
-                    {rp.phase}. {rp.level}
-                  </span>
-                  {isGoal ? (
-                    <span className="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-[var(--indigo-aizome)] text-white">
-                      Objectif
-                    </span>
-                  ) : isOptional ? (
-                    <span className="text-[10px] font-semibold text-[var(--text-ink-muted)]">
-                      Optionnel
-                    </span>
-                  ) : (
-                    <span className="text-[var(--text-ink-muted)] kpi-value">~{rp.hours}h</span>
-                  )}
-                </div>
-                <div className="font-bold text-xs sm:text-sm mt-1.5 leading-snug">{rp.title}</div>
-              </button>
-            )
-          })}
-        </section>
-
-        {/* Row 4: Minato transparency & roadmap calculator */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-6 surface-card p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-bold flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-[var(--indigo-aizome)]" />
-                {calculatorHeading}
-              </h2>
-              <div
-                className="segmented-control"
-                role="group"
-                aria-label="Objectif du calendrier"
-              >
-                {TARGET_LEVEL_OPTIONS.map((opt) => {
-                  const active = langProgress.targetLevel === opt.value
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      onClick={() => onUpdateTargetLevel(pack.id, opt.value)}
-                      aria-pressed={active}
-                      className={`segmented-pill ${active ? 'segmented-pill-active' : ''}`}
-                    >
-                      {opt.shortLabel}
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-
-            <div className="surface-muted p-4 space-y-2.5">
-              <div className="flex justify-between text-xs font-semibold">
-                <span>Rythme quotidien partagé :</span>
-                <span className="text-[var(--indigo-aizome)] font-extrabold kpi-value">
-                  {progress.dailyGoalMinutes} min / jour ({hoursPerDay.toFixed(2)} h/j)
-                </span>
-              </div>
-              <input
-                type="range"
-                min={30}
-                max={120}
-                step={15}
-                value={progress.dailyGoalMinutes}
-                onChange={(e) => onUpdateDailyGoal(Number(e.target.value))}
-                className="w-full accent-[var(--indigo-aizome)] cursor-pointer"
-                aria-label="Rythme quotidien partagé en minutes"
-              />
-              <div className="text-xs text-[var(--text-ink-muted)] leading-relaxed">
-                {langProgress.targetLevel === 'B1_B2' ? (
-                  <>
-                    À ce rythme : <strong>B1 (~{hoursToB1} h)</strong> en{' '}
-                    <strong className="kpi-value">
-                      {Math.ceil(hoursToB1 / hoursPerDay)} jours
-                    </strong>{' '}
-                    ({Math.round(hoursToB1 / hoursPerDay / 30)} mois), puis{' '}
-                    <strong>B2 (~{hoursToB2} h)</strong> en{' '}
-                    <strong className="kpi-value">
-                      {Math.ceil(hoursToB2 / hoursPerDay)} jours
-                    </strong>{' '}
-                    ({Math.round(hoursToB2 / hoursPerDay / 30)} mois).
-                  </>
-                ) : (
-                  <>
-                    À ce rythme, vous atteignez{' '}
-                    <strong>
-                      {targetLabel} (~{activeTargetHours} h)
-                    </strong>{' '}
-                    en{' '}
-                    <strong className="kpi-value">
-                      {Math.ceil(activeTargetHours / hoursPerDay)} jours
-                    </strong>{' '}
-                    ({Math.round(activeTargetHours / hoursPerDay / 30)} mois).
-                  </>
-                )}
-              </div>
-            </div>
+        {/* 3. Quiet Single-Line Summary */}
+        <section className="surface-muted px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-ink-muted)]">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 kpi-value">
+            <span>
+              Aujourd’hui : <strong className="text-[var(--text-ink)]">{progress.todayMinutes}/{progress.dailyGoalMinutes} min</strong> ({goalPct}%)
+            </span>
+            <span>·</span>
+            <span>Série {progress.streakDays} j</span>
+            <span>·</span>
+            <span>{progress.xp} XP</span>
+            <span>·</span>
+            <span>Can-do {langProgress.checkedCanDoIds.length}/{totalCanDo} ({canDoPct}%)</span>
           </div>
 
-          <div className="lg:col-span-6 surface-card p-5 space-y-3">
-            <h2 className="text-base font-bold flex items-center gap-2">
-              <Info className="w-4 h-4 text-[var(--indigo-aizome)]" />
-              Source officielle & lien avec Minato
-            </h2>
-            <p className="text-xs text-[var(--text-ink-muted)] leading-relaxed">
-              {pack.minatoAvailabilityNote}
-            </p>
-            <a
-              href={pack.officialPlatform.url}
-              target="_blank"
-              rel="noreferrer"
-              className="surface-muted p-3.5 flex items-center justify-between gap-3 hover:border-[var(--indigo-aizome)]/40 transition-colors"
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => onNavigate('minato')}
+              className="inline-flex items-center gap-1 font-semibold text-[var(--indigo-aizome)] hover:underline cursor-pointer"
             >
-              <div>
-                <div className="font-bold text-sm">{pack.officialPlatform.name}</div>
-                <div className="text-xs text-[var(--text-ink-muted)]">
-                  {pack.officialPlatform.org}
+              <Compass className="w-3.5 h-3.5" />
+              {pack.officialPlatform.name}
+            </button>
+            <button
+              type="button"
+              onClick={onOpenAccountModal}
+              className="font-semibold text-[var(--text-ink)] hover:underline cursor-pointer"
+            >
+              {activeAccount ? `Compte : ${activeAccount.username}` : 'Sauvegarder mon compte'}
+            </button>
+          </div>
+        </section>
+
+        {/* 4. Secondary Details Collapsed by Default */}
+        <div className="space-y-2.5 pt-1">
+          {/* Accordion 1: Objectifs & Étapes */}
+          <section className="surface-card overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setShowOutcomes((v) => !v)}
+              aria-expanded={showOutcomes}
+              className="w-full px-5 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[var(--bg-surface-muted)]/60 transition-colors"
+            >
+              <span className="flex items-center gap-2 text-sm font-bold">
+                <Target className="w-4 h-4 text-[var(--indigo-aizome)]" />
+                Objectifs & étapes A1 → {targetLabel} ({pack.nameFr})
+              </span>
+              {showOutcomes ? (
+                <ChevronUp className="w-4 h-4 text-[var(--text-ink-muted)] shrink-0" />
+              ) : (
+                <ChevronDown className="w-4 h-4 text-[var(--text-ink-muted)] shrink-0" />
+              )}
+            </button>
+
+            {showOutcomes && (
+              <div className="px-5 pb-5 pt-3 border-t border-[var(--border-subtle)] space-y-4">
+                <p className="text-xs sm:text-sm text-[var(--text-ink-muted)] leading-relaxed">
+                  {pack.objectiveSummaryFr}
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+                  {pack.concreteOutcomes.map((out, i) => (
+                    <div key={i} className="flex items-start gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-[var(--matcha-ok)] shrink-0 mt-0.5" />
+                      <span className="leading-snug">{out}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  {pack.roadmapPhases.map((rp) => {
+                    const lessonForLevel = pack.lessons.find((l) => l.level === rp.level)
+                    const isDone =
+                      lessonForLevel && langProgress.completedLessonIds.includes(lessonForLevel.id)
+                    const isGoal = isLevelTargeted(rp.level, langProgress.targetLevel)
+                    const isOptional = isLevelOptionalForTarget(rp.level, langProgress.targetLevel)
+                    return (
+                      <button
+                        key={rp.phase}
+                        type="button"
+                        onClick={() => {
+                          if (lessonForLevel) setSelectedLessonId(lessonForLevel.id)
+                          onNavigate('curriculum')
+                        }}
+                        className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${
+                          isOptional ? 'opacity-60' : ''
+                        } ${
+                          isDone
+                            ? 'border-[var(--matcha-ok)] bg-[var(--matcha-soft)]/50'
+                            : isGoal
+                              ? 'border-[var(--indigo-aizome)] bg-[var(--indigo-soft)]/60'
+                              : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--indigo-aizome)]/40'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1 text-[11px] font-bold">
+                          <span className="text-[var(--indigo-aizome)]">
+                            {rp.phase}. {rp.level}
+                          </span>
+                          <span className="text-[var(--text-ink-muted)] kpi-value">
+                            {isGoal ? 'Cible' : isOptional ? 'Optionnel' : `~${rp.hours}h`}
+                          </span>
+                        </div>
+                        <div className="font-bold text-xs mt-1">{rp.title}</div>
+                      </button>
+                    )
+                  })}
                 </div>
               </div>
-              <ExternalLink className="w-4 h-4 text-[var(--indigo-aizome)] shrink-0" />
-            </a>
-          </div>
+            )}
+          </section>
+
+          {/* Accordion 2: Calendrier & Source officielle */}
+          <section className="surface-card overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setShowPlanner((v) => !v)}
+              aria-expanded={showPlanner}
+              className="w-full px-5 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[var(--bg-surface-muted)]/60 transition-colors"
+            >
+              <span className="flex items-center gap-2 text-sm font-bold">
+                <Calendar className="w-4 h-4 text-[var(--indigo-aizome)]" />
+                {calculatorHeading} & Source officielle
+              </span>
+              {showPlanner ? (
+                <ChevronUp className="w-4 h-4 text-[var(--text-ink-muted)] shrink-0" />
+              ) : (
+                <ChevronDown className="w-4 h-4 text-[var(--text-ink-muted)] shrink-0" />
+              )}
+            </button>
+
+            {showPlanner && (
+              <div className="px-5 pb-5 pt-3 border-t border-[var(--border-subtle)] grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <div className="lg:col-span-7 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-[var(--text-ink-muted)]">
+                      Objectif :
+                    </span>
+                    <div className="segmented-control" role="group" aria-label="Objectif du calendrier">
+                      {TARGET_LEVEL_OPTIONS.map((opt) => {
+                        const active = langProgress.targetLevel === opt.value
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            onClick={() => onUpdateTargetLevel(pack.id, opt.value)}
+                            aria-pressed={active}
+                            className={`segmented-pill ${active ? 'segmented-pill-active' : ''}`}
+                          >
+                            {opt.shortLabel}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="surface-muted p-4 space-y-2.5">
+                    <div className="flex justify-between text-xs font-semibold">
+                      <span>Rythme quotidien partagé :</span>
+                      <span className="text-[var(--indigo-aizome)] font-extrabold kpi-value">
+                        {progress.dailyGoalMinutes} min / jour ({hoursPerDay.toFixed(2)} h/j)
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={30}
+                      max={120}
+                      step={15}
+                      value={progress.dailyGoalMinutes}
+                      onChange={(e) => onUpdateDailyGoal(Number(e.target.value))}
+                      className="w-full accent-[var(--indigo-aizome)] cursor-pointer"
+                      aria-label="Rythme quotidien partagé en minutes"
+                    />
+                    <div className="text-xs text-[var(--text-ink-muted)] leading-relaxed">
+                      {langProgress.targetLevel === 'B1_B2' ? (
+                        <>
+                          À ce rythme : <strong>B1 (~{hoursToB1} h)</strong> en{' '}
+                          <strong className="kpi-value">
+                            {Math.ceil(hoursToB1 / hoursPerDay)} jours
+                          </strong>{' '}
+                          ({Math.round(hoursToB1 / hoursPerDay / 30)} mois), puis{' '}
+                          <strong>B2 (~{hoursToB2} h)</strong> en{' '}
+                          <strong className="kpi-value">
+                            {Math.ceil(hoursToB2 / hoursPerDay)} jours
+                          </strong>{' '}
+                          ({Math.round(hoursToB2 / hoursPerDay / 30)} mois).
+                        </>
+                      ) : (
+                        <>
+                          À ce rythme, vous atteignez{' '}
+                          <strong>
+                            {targetLabel} (~{activeTargetHours} h)
+                          </strong>{' '}
+                          en{' '}
+                          <strong className="kpi-value">
+                            {Math.ceil(activeTargetHours / hoursPerDay)} jours
+                          </strong>{' '}
+                          ({Math.round(activeTargetHours / hoursPerDay / 30)} mois).
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-5 space-y-2.5">
+                  <div className="text-xs font-bold flex items-center gap-1.5">
+                    <Info className="w-3.5 h-3.5 text-[var(--indigo-aizome)]" />
+                    Source officielle & Minato
+                  </div>
+                  <p className="text-xs text-[var(--text-ink-muted)] leading-relaxed">
+                    {pack.minatoAvailabilityNote}
+                  </p>
+                  <a
+                    href={pack.officialPlatform.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="surface-muted p-3 flex items-center justify-between gap-3 hover:border-[var(--indigo-aizome)]/40 transition-colors"
+                  >
+                    <div>
+                      <div className="font-bold text-xs sm:text-sm">{pack.officialPlatform.name}</div>
+                      <div className="text-[11px] text-[var(--text-ink-muted)]">
+                        {pack.officialPlatform.org}
+                      </div>
+                    </div>
+                    <ExternalLink className="w-4 h-4 text-[var(--indigo-aizome)] shrink-0" />
+                  </a>
+                </div>
+              </div>
+            )}
+          </section>
         </div>
       </div>
     )

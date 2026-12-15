@@ -12,7 +12,7 @@
  */
 function doGet() {
   return HtmlService.createHtmlOutputFromFile('index')
-    .setTitle('Apprendre le Japonais — Cap B1 ou B2 (5 langues)')
+    .setTitle('Apprendre le Japonais & 4 Langues (ES, KO, RU, ZH) — Cap B1 ou B2')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }

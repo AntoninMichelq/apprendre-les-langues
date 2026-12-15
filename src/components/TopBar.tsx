@@ -1,5 +1,5 @@
 import React from 'react'
-import { Check, Flame, Moon, Sun, UserCircle2 } from 'lucide-react'
+import { ArrowLeft, Check, Moon, Sun, UserCircle2 } from 'lucide-react'
 import { STUDY_LANGUAGE_META } from '../data/worldLanguagesData'
 import type { AppSettings, CefrLevel, StudyLanguage, TargetLevel, UserAccount } from '../types'
 import { TARGET_LEVEL_OPTIONS } from '../utils/targetGoal'
@@ -7,11 +7,10 @@ import { TARGET_LEVEL_OPTIONS } from '../utils/targetGoal'
 interface TopBarProps {
   activeLanguage: StudyLanguage
   onSelectLanguage: (lang: StudyLanguage) => void
+  onGoHome: () => void
   currentLevel: CefrLevel
   targetLevel: TargetLevel
   onUpdateTargetLevel: (level: TargetLevel) => void
-  xp: number
-  streakDays: number
   settings: AppSettings
   activeAccount: UserAccount | null
   lastSavedAt: string | null
@@ -30,11 +29,10 @@ const TOOLTIP_BY_TARGET: Record<TargetLevel, string> = {
 export const TopBar: React.FC<TopBarProps> = ({
   activeLanguage,
   onSelectLanguage,
+  onGoHome,
   currentLevel,
   targetLevel,
   onUpdateTargetLevel,
-  xp,
-  streakDays,
   settings,
   activeAccount,
   lastSavedAt,
@@ -47,6 +45,16 @@ export const TopBar: React.FC<TopBarProps> = ({
     <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/92 backdrop-blur-md">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2.5 flex-wrap">
+          <button
+            type="button"
+            onClick={onGoHome}
+            className="lg:hidden inline-flex items-center gap-1 px-2 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-xs font-semibold text-[var(--text-ink-muted)] hover:text-[var(--text-ink)] cursor-pointer"
+            title="Revenir à l'écran des 5 langues"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Langues</span>
+          </button>
+
           <span
             className="lg:hidden hanko-seal w-7 h-7 text-xs font-jp-serif"
             style={{ borderColor: meta.accentHex, color: meta.accentHex }}
@@ -102,11 +110,6 @@ export const TopBar: React.FC<TopBarProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--vermilion-soft)] text-[var(--vermilion-hanko)] kpi-value">
-            <Flame className="w-3.5 h-3.5" />
-            {streakDays} j · {xp} XP
-          </span>
-
           {activeLanguage === 'ja' && (
             <button
               type="button"

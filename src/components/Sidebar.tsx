@@ -1,5 +1,6 @@
 import React from 'react'
 import {
+  ArrowLeft,
   BookOpen,
   Compass,
   GraduationCap,
@@ -49,6 +50,7 @@ export function getNavItemsForLanguage(lang: StudyLanguage): NavItem[] {
 interface SidebarProps {
   activeLanguage: StudyLanguage
   onSelectLanguage: (lang: StudyLanguage) => void
+  onGoHome: () => void
   activeTab: NavTab
   onSelectTab: (tab: NavTab) => void
   targetLevel: TargetLevel
@@ -61,6 +63,7 @@ interface SidebarProps {
 export const Sidebar: React.FC<SidebarProps> = ({
   activeLanguage,
   onSelectLanguage,
+  onGoHome,
   activeTab,
   onSelectTab,
   targetLevel,
@@ -83,6 +86,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Desktop sidebar */}
       <aside className="hidden lg:flex lg:flex-col w-68 shrink-0 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] min-h-screen sticky top-0 h-screen">
         <div className="p-4 border-b border-[var(--border-subtle)] space-y-3.5">
+          <button
+            type="button"
+            onClick={onGoHome}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-ink-muted)] hover:text-[var(--indigo-aizome)] transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            Toutes les langues
+          </button>
+
           <div className="flex items-center gap-3">
             <span
               className="hanko-seal w-9 h-9 text-base font-jp-serif shrink-0"
