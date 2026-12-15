@@ -44,11 +44,11 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-ink)]">
       {/* Minimal header */}
-      <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/92 backdrop-blur-md">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)]/70 bg-[var(--bg-canvas)]/92 backdrop-blur-md">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-12 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <span
-              className="hanko-seal w-8 h-8 text-sm font-jp-serif shrink-0"
+              className="hanko-seal w-7 h-7 text-xs font-jp-serif shrink-0"
               style={{ borderColor: jaMeta.accentHex, color: jaMeta.accentHex }}
               aria-hidden="true"
             >
