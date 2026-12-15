@@ -4,7 +4,9 @@ Application web d’apprentissage de langues 100 % francophone construite à par
 
 ## Liens en ligne
 
+- **Site Google Sites** : [https://sites.google.com/view/apprendre-les-langues](https://sites.google.com/view/apprendre-les-langues)
 - **Application GitHub Pages** : [https://antoninmichelq.github.io/apprendre-les-langues/](https://antoninmichelq.github.io/apprendre-les-langues/)
+- **Dépôt GitHub** : [https://github.com/AntoninMichelq/apprendre-les-langues](https://github.com/AntoninMichelq/apprendre-les-langues)
 
 ## Fonctionnalités principales
 
