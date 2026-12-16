@@ -1,16 +1,13 @@
 import React from 'react'
 import { ArrowLeft, Check, Moon, Sun, UserCircle2 } from 'lucide-react'
 import { STUDY_LANGUAGE_META } from '../data/worldLanguagesData'
-import type { AppSettings, CefrLevel, StudyLanguage, TargetLevel, UserAccount } from '../types'
-import { TARGET_LEVEL_OPTIONS } from '../utils/targetGoal'
+import type { AppSettings, CefrLevel, StudyLanguage, UserAccount } from '../types'
 
 interface TopBarProps {
   activeLanguage: StudyLanguage
   onSelectLanguage: (lang: StudyLanguage) => void
   onGoHome: () => void
   currentLevel: CefrLevel
-  targetLevel: TargetLevel
-  onUpdateTargetLevel: (level: TargetLevel) => void
   settings: AppSettings
   activeAccount: UserAccount | null
   lastSavedAt: string | null
@@ -20,19 +17,11 @@ interface TopBarProps {
 
 const LANG_IDS: StudyLanguage[] = ['ja', 'es', 'ko', 'ru', 'zh']
 
-const TOOLTIP_BY_TARGET: Record<TargetLevel, string> = {
-  B1: 'Viser B1 (autonomie)',
-  B2: 'Viser B2 (maîtrise avancée)',
-  B1_B2: 'Viser les deux : B1 et B2',
-}
-
 export const TopBar: React.FC<TopBarProps> = ({
   activeLanguage,
   onSelectLanguage,
   onGoHome,
   currentLevel,
-  targetLevel,
-  onUpdateTargetLevel,
   settings,
   activeAccount,
   lastSavedAt,
@@ -76,33 +65,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             ))}
           </select>
 
-          {/* 3-choice Target Segmented Control (B1 | B2 | B1 & B2) */}
           <div className="flex items-center gap-2 flex-wrap">
-            <div
-              className="segmented-control"
-              role="group"
-              aria-label="Choisir votre objectif cible : B1, B2 ou les deux"
-            >
-              <span className="hidden sm:inline pl-2 pr-1 text-[11px] font-bold text-[var(--text-ink-muted)]">
-                Cap :
-              </span>
-              {TARGET_LEVEL_OPTIONS.map((opt) => {
-                const active = targetLevel === opt.value
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => onUpdateTargetLevel(opt.value)}
-                    aria-pressed={active}
-                    title={TOOLTIP_BY_TARGET[opt.value]}
-                    className={`segmented-pill ${active ? 'segmented-pill-active' : ''}`}
-                  >
-                    {opt.shortLabel}
-                  </button>
-                )
-              })}
-            </div>
-
             <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--indigo-soft)] text-[var(--indigo-aizome)] kpi-value">
               Niveau : {currentLevel}
             </span>

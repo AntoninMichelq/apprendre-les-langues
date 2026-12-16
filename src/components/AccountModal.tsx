@@ -12,7 +12,7 @@ import {
   UserPlus,
   X,
 } from 'lucide-react'
-import type { CefrLevel, TargetLevel, UserAccount, UserProgress } from '../types'
+import type { CefrLevel, UserAccount, UserProgress } from '../types'
 import {
   AVATAR_COLORS,
   changeAccountPassword,
@@ -62,7 +62,6 @@ export const AccountModal: React.FC<AccountModalProps> = ({
   const [password, setPassword] = useState('')
   const [avatarColor, setAvatarColor] = useState(AVATAR_COLORS[0])
   const [startingLevel, setStartingLevel] = useState<CefrLevel>(progress.currentLevel)
-  const [targetLevel, setTargetLevel] = useState<TargetLevel>(progress.targetLevel)
   const [migrateGuest, setMigrateGuest] = useState(true)
 
   // Login fields
@@ -86,12 +85,11 @@ export const AccountModal: React.FC<AccountModalProps> = ({
     setConfirmDelete(false)
     setGeneratedSync(null)
     setStartingLevel(progress.currentLevel)
-    setTargetLevel(progress.targetLevel)
     if (activeAccount) {
       setEditUsername(activeAccount.username)
       setEditColor(activeAccount.avatarColor)
     }
-  }, [isOpen, activeAccount, progress.currentLevel, progress.targetLevel])
+  }, [isOpen, activeAccount, progress.currentLevel])
 
   if (!isOpen) return null
 
@@ -104,7 +102,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
       email,
       password,
       startingLevel,
-      targetLevel,
+      targetLevel: 'B2',
       avatarColor,
       guestProgress: progress,
       migrateGuest,
@@ -331,31 +329,17 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-xs font-bold block mb-1">Niveau de départ</label>
-                    <select
-                      value={startingLevel}
-                      onChange={(e) => setStartingLevel(e.target.value as CefrLevel)}
-                      className="w-full px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-sm"
-                    >
-                      <option value="A1">0 → A1 (Débutant complet)</option>
-                      <option value="A2">A2 (Bases déjà acquises)</option>
-                      <option value="B1">B1 (Intermédiaire)</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="text-xs font-bold block mb-1">Objectif visé</label>
-                    <select
-                      value={targetLevel}
-                      onChange={(e) => setTargetLevel(e.target.value as TargetLevel)}
-                      className="w-full px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-sm"
-                    >
-                      <option value="B1">Niveau B1 (Autonomie)</option>
-                      <option value="B2">Niveau B2 (Maîtrise avancée)</option>
-                      <option value="B1_B2">Les deux (B1 et B2)</option>
-                    </select>
-                  </div>
+                <div>
+                  <label className="text-xs font-bold block mb-1">Niveau de départ</label>
+                  <select
+                    value={startingLevel}
+                    onChange={(e) => setStartingLevel(e.target.value as CefrLevel)}
+                    className="w-full px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-sm"
+                  >
+                    <option value="A1">0 → A1 (Débutant complet)</option>
+                    <option value="A2">A2 (Bases déjà acquises)</option>
+                    <option value="B1">B1 (Intermédiaire)</option>
+                  </select>
                 </div>
 
                 <div>

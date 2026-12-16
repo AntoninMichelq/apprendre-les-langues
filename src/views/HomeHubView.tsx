@@ -1,21 +1,15 @@
 import React from 'react'
 import { ArrowRight, Moon, Sun, UserCircle2 } from 'lucide-react'
-import type { AppSettings, StudyLanguage, TargetLevel, UserAccount, UserProgress } from '../types'
+import type { AppSettings, StudyLanguage, UserAccount, UserProgress } from '../types'
 import { LESSONS } from '../data/lessonsData'
 import { STUDY_LANGUAGE_META, WORLD_LANGUAGES_LIST } from '../data/worldLanguagesData'
 import { getSrsStats } from '../utils/srs'
-import {
-  TARGET_LEVEL_OPTIONS,
-  formatExamForTarget,
-  formatTargetGoal,
-} from '../utils/targetGoal'
 
 interface HomeHubViewProps {
   progress: UserProgress
   activeAccount: UserAccount | null
   settings: AppSettings
   onSelectLanguage: (lang: StudyLanguage) => void
-  onUpdateAllTargetLevels: (level: TargetLevel) => void
   onToggleDarkMode: () => void
   onOpenAccountModal: () => void
 }
@@ -25,7 +19,6 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
   activeAccount,
   settings,
   onSelectLanguage,
-  onUpdateAllTargetLevels,
   onToggleDarkMode,
   onOpenAccountModal,
 }) => {
@@ -107,40 +100,14 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
       {/* Main focal hub */}
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-9 flex flex-col justify-between gap-6">
         <div>
-          {/* Centered headline & 3-option cap */}
+          {/* Centered headline */}
           <div className="text-center max-w-2xl mx-auto">
             <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
               Quelle langue voulez-vous apprendre ?
             </h1>
             <p className="mt-2.5 text-sm sm:text-base text-[var(--text-ink-muted)]">
-              Choisissez votre langue et votre objectif : écriture, leçons A1 → B2, audio et révisions espacées.
+              Écriture, leçons progressives, grammaire, dialogues audio et révisions espacées.
             </p>
-
-            <div className="mt-5 flex flex-col items-center gap-1.5">
-              <div
-                className="segmented-control"
-                role="group"
-                aria-label="Choisir votre objectif cible : B1, B2 ou les deux"
-              >
-                {TARGET_LEVEL_OPTIONS.map((opt) => {
-                  const active = progress.targetLevel === opt.value
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      onClick={() => onUpdateAllTargetLevels(opt.value)}
-                      aria-pressed={active}
-                      className={`segmented-pill ${active ? 'segmented-pill-active' : ''}`}
-                    >
-                      {opt.label}
-                    </button>
-                  )
-                })}
-              </div>
-              <span className="text-[11px] font-medium text-[var(--text-ink-muted)]">
-                Objectif sélectionné : Cap {formatTargetGoal(progress.targetLevel)}
-              </span>
-            </div>
           </div>
 
           {/* Primary language card: Japanese */}
@@ -170,8 +137,7 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
                     </span>
                   </div>
                   <p className="mt-1 text-xs sm:text-sm text-[var(--text-ink-muted)]">
-                    Kana, 48 kanji clés, grammaire structurée et dialogues audio vers{' '}
-                    {formatExamForTarget('ja', progress.targetLevel)}.
+                    Hiragana, Katakana, kanji clés, grammaire structurée et dialogues audio.
                   </p>
                 </div>
               </div>
@@ -180,9 +146,6 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
                 <div className="flex items-center gap-2">
                   <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[var(--indigo-soft)] text-[var(--indigo-aizome)] kpi-value">
                     Niveau {progress.currentLevel}
-                  </span>
-                  <span className="text-[11px] font-semibold text-[var(--text-ink-muted)]">
-                    {formatExamForTarget('ja', progress.targetLevel)}
                   </span>
                 </div>
 
@@ -217,7 +180,6 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
               const totalCount = pack.lessons.length
               const pct = Math.round((doneCount / Math.max(1, totalCount)) * 100)
               const srsStats = getSrsStats(wp.srsCards)
-              const examLabel = formatExamForTarget(pack.id, wp.targetLevel)
 
               return (
                 <button
@@ -235,7 +197,7 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
                         {meta.scriptMonogram}
                       </div>
                       <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[var(--bg-surface-muted)] text-[var(--text-ink)] border border-[var(--border-subtle)] kpi-value">
-                        {wp.currentLevel} → {formatTargetGoal(wp.targetLevel)}
+                        Niveau {wp.currentLevel}
                       </span>
                     </div>
 
@@ -244,8 +206,8 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
                         <h3 className="text-base font-bold tracking-tight">{pack.nameFr}</h3>
                         <span className="text-xs text-[var(--text-ink-muted)]">{pack.nativeName}</span>
                       </div>
-                      <p className="mt-0.5 text-xs text-[var(--text-ink-muted)]">
-                        Objectif {examLabel}
+                      <p className="mt-0.5 text-xs text-[var(--text-ink-muted)] truncate">
+                        {pack.officialPlatform.name}
                       </p>
                     </div>
                   </div>

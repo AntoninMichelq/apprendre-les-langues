@@ -138,7 +138,7 @@ export const ImmersionLabView: React.FC<ImmersionLabViewProps> = ({
           <h1 className="text-2xl font-extrabold">Atelier Lecture & Écoute graduée (A1 → B2)</h1>
           <p className="text-sm text-[var(--text-ink-muted)]">
             Inspiré de <em>KC Yom Yom</em>, <em>Haïku B1</em>, <em>Interviews B1</em>,{' '}
-            <em>Black Jack (B1 / B2)</em> et de la presse japonaise.
+            <em>Black Jack</em> et de la presse japonaise.
           </p>
         </div>
 

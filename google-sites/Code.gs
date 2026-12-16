@@ -12,7 +12,7 @@
  */
 function doGet() {
   return HtmlService.createHtmlOutputFromFile('index')
-    .setTitle('Apprendre les Langues — Cap B1 ou B2 (5 langues)')
+    .setTitle('Apprendre les Langues (5 langues)')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }

@@ -79,7 +79,7 @@ export const MinatoHubView: React.FC = () => {
         {(
           [
             { id: 'catalog', label: `Explorateur (${catalog.totalCourses} cours réels)`, icon: Compass },
-            { id: 'roadmap', label: 'Parcours Francophone → B1 / B2', icon: Layers },
+            { id: 'roadmap', label: 'Parcours Francophone A1 → B2', icon: Layers },
             { id: 'ecosystem', label: 'Apps Memory Hint & Sites JF', icon: Smartphone },
           ] as { id: MinatoTab; label: string; icon: React.ComponentType<{ className?: string }> }[]
         ).map((t) => {
@@ -290,7 +290,7 @@ export const MinatoHubView: React.FC = () => {
                 <strong>A2</strong> et <strong>A2/B1</strong> existent uniquement en{' '}
                 <strong>anglais</strong> (ou espagnol), et tous les cours notés <strong>B2</strong>{' '}
                 sont réservés aux enseignants (<code>【教師向け】</code>), hormis le module manga{' '}
-                <em>Black Jack</em> (<code>B1 / B2</code>). D’où l’intérêt de combiner la séquence
+                <em>Black Jack</em> (intermédiaire). D’où l’intérêt de combiner la séquence
                 Minato ci-dessous avec les leçons B1 et B2 francophones intégrées à ce studio.
               </p>
             </div>

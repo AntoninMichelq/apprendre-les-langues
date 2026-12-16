@@ -12,12 +12,12 @@ import type {
   NavTab,
   SrsQuality,
   StudyLanguage,
-  TargetLevel,
   UserAccount,
   UserProgress,
   WorldLanguageId,
 } from './types'
 import { getActiveAccount } from './utils/auth'
+import { stopSpeaking } from './utils/speech'
 import { createInitialCard, getSrsStats, reviewCard } from './utils/srs'
 import {
   getDefaultProgress,
@@ -393,40 +393,6 @@ export function App() {
     })
   }
 
-  const handleUpdateWorldTarget = (langId: WorldLanguageId, level: TargetLevel) => {
-    setProgress((prev) => ({
-      ...prev,
-      worldLanguages: {
-        ...prev.worldLanguages,
-        [langId]: {
-          ...prev.worldLanguages[langId],
-          targetLevel: level,
-        },
-      },
-    }))
-  }
-
-  const handleUpdateActiveTargetLevel = (level: TargetLevel) => {
-    if (activeLanguage === 'ja') {
-      setProgress((p) => ({ ...p, targetLevel: level }))
-    } else {
-      handleUpdateWorldTarget(activeLanguage, level)
-    }
-  }
-
-  const handleUpdateAllTargetLevels = (level: TargetLevel) => {
-    setProgress((p) => ({
-      ...p,
-      targetLevel: level,
-      worldLanguages: {
-        es: { ...p.worldLanguages.es, targetLevel: level },
-        ko: { ...p.worldLanguages.ko, targetLevel: level },
-        ru: { ...p.worldLanguages.ru, targetLevel: level },
-        zh: { ...p.worldLanguages.zh, targetLevel: level },
-      },
-    }))
-  }
-
   // Due count badge for active language
   const activeDueCount =
     activeLanguage === 'ja'
@@ -438,11 +404,6 @@ export function App() {
       ? progress.currentLevel
       : progress.worldLanguages[activeLanguage].currentLevel
 
-  const displayedTargetLevel =
-    activeLanguage === 'ja'
-      ? progress.targetLevel
-      : progress.worldLanguages[activeLanguage].targetLevel
-
   return (
     <>
       {showHomeHub ? (
@@ -451,11 +412,11 @@ export function App() {
           activeAccount={activeAccount}
           settings={settings}
           onSelectLanguage={(lang) => {
+            stopSpeaking()
             setActiveLanguage(lang)
             setActiveTab('dashboard')
             setShowHomeHub(false)
           }}
-          onUpdateAllTargetLevels={handleUpdateAllTargetLevels}
           onToggleDarkMode={() => toggleSetting('darkMode')}
           onOpenAccountModal={() => setAccountModalOpen(true)}
         />
@@ -464,13 +425,16 @@ export function App() {
           <Sidebar
             activeLanguage={activeLanguage}
             onSelectLanguage={(lang) => {
+              stopSpeaking()
               setActiveLanguage(lang)
               setActiveTab('dashboard')
             }}
-            onGoHome={() => setShowHomeHub(true)}
+            onGoHome={() => {
+              stopSpeaking()
+              setShowHomeHub(true)
+            }}
             activeTab={activeTab}
             onSelectTab={setActiveTab}
-            targetLevel={displayedTargetLevel}
             dueCount={activeDueCount}
             activeAccount={activeAccount}
             onOpenPlacement={() => setPlacementOpen(true)}
@@ -481,13 +445,15 @@ export function App() {
             <TopBar
               activeLanguage={activeLanguage}
               onSelectLanguage={(lang) => {
+                stopSpeaking()
                 setActiveLanguage(lang)
                 setActiveTab('dashboard')
               }}
-              onGoHome={() => setShowHomeHub(true)}
+              onGoHome={() => {
+                stopSpeaking()
+                setShowHomeHub(true)
+              }}
               currentLevel={displayedCurrentLevel}
-              targetLevel={displayedTargetLevel}
-              onUpdateTargetLevel={handleUpdateActiveTargetLevel}
               settings={settings}
               activeAccount={activeAccount}
               lastSavedAt={lastSavedAt}
@@ -510,9 +476,6 @@ export function App() {
                   }}
                   onUpdateDailyGoal={(minutes) =>
                     setProgress((p) => ({ ...p, dailyGoalMinutes: minutes }))
-                  }
-                  onUpdateTargetLevel={(targetLevel) =>
-                    setProgress((p) => ({ ...p, targetLevel }))
                   }
                   onOpenPlacement={() => setPlacementOpen(true)}
                   onOpenAccountModal={() => setAccountModalOpen(true)}
@@ -597,7 +560,6 @@ export function App() {
               onCompleteReading={handleCompleteWorldReading}
               onAddVocabToSrs={handleAddWorldVocabToSrs}
               onReviewSrsCard={handleReviewWorldSrs}
-              onUpdateTargetLevel={handleUpdateWorldTarget}
               onUpdateDailyGoal={(minutes) =>
                 setProgress((p) => ({ ...p, dailyGoalMinutes: minutes }))
               }

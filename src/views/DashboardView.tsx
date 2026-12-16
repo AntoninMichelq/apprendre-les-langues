@@ -18,19 +18,11 @@ import { ROADMAP_PHASES } from '../data/minatoEcosystem'
 import type {
   CefrLevel,
   NavTab,
-  TargetLevel,
   UserAccount,
   UserProgress,
 } from '../types'
 import { getSrsStats } from '../utils/srs'
 import { downloadProgressBackup, validateImportedProgress } from '../utils/storage'
-import {
-  TARGET_LEVEL_OPTIONS,
-  formatExamForTarget,
-  formatTargetGoal,
-  isLevelOptionalForTarget,
-  isLevelTargeted,
-} from '../utils/targetGoal'
 
 interface DashboardViewProps {
   progress: UserProgress
@@ -39,7 +31,6 @@ interface DashboardViewProps {
   onNavigate: (tab: NavTab) => void
   onSelectLesson: (lessonId: string) => void
   onUpdateDailyGoal: (minutes: number) => void
-  onUpdateTargetLevel: (level: TargetLevel) => void
   onOpenPlacement: () => void
   onOpenAccountModal: () => void
   onImportProgress: (next: UserProgress) => void
@@ -52,29 +43,12 @@ function addDaysToDateLabel(daysToAdd: number): string {
   return dt.toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' })
 }
 
-const OUTCOMES_BY_TARGET: Record<
-  TargetLevel,
-  { badge?: 'B1' | 'B2'; text: string }[]
-> = {
-  B1: [
-    { text: 'Parler et voyager au Japon en autonomie (réserver, gérer un imprévu)' },
-    { text: 'Lire des mangas, courriels et articles simples (~500 kanji essentiels)' },
-    { text: 'Suivre des dialogues quotidiens et contractions orales (JLPT N3)' },
-    { text: 'Écrire des messages et courts récits clairs en japonais courant' },
-  ],
-  B2: [
-    { text: 'Lire la presse, des essais et des e-mails complets (~1 000+ kanji)' },
-    { text: 'Suivre débats, interviews et films à débit naturel (JLPT N2)' },
-    { text: 'Maîtriser le Keigo professionnel (Sonkeigo / Kenjōgo) en entreprise' },
-    { text: 'Argumenter et nuancer une opinion avec les connecteurs avancés' },
-  ],
-  B1_B2: [
-    { badge: 'B1', text: 'Voyager et converser avec aisance au quotidien (JLPT N3)' },
-    { badge: 'B1', text: 'Décoder les dialogues courants et contractions d’animés' },
-    { badge: 'B2', text: 'Lire mangas, presse et e-mails avec ~1 000+ kanji (JLPT N2)' },
-    { badge: 'B2', text: 'Employer le Keigo formel en contexte professionnel' },
-  ],
-}
+const COURSE_OUTCOMES: string[] = [
+  'Parler et voyager au Japon en autonomie (réserver, gérer un imprévu)',
+  'Lire mangas, courriels et presse (~1 000+ kanji essentiels)',
+  'Suivre dialogues quotidiens, interviews et films à débit naturel',
+  'Maîtriser le Keigo formel et argumenter avec les connecteurs avancés',
+]
 
 const FIVE_STEP_PATH: {
   step: number
@@ -97,7 +71,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onNavigate,
   onSelectLesson,
   onUpdateDailyGoal,
-  onUpdateTargetLevel,
   onOpenPlacement,
   onOpenAccountModal,
   onImportProgress,
@@ -128,17 +101,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     return acc
   }, [])
 
-  const hoursToB1 =
-    cumulativeByPhase.find((p) => p.phase.level === 'B1')?.cumHours ?? 573
-  const hoursToB2 =
+  const hoursTotal =
     cumulativeByPhase[cumulativeByPhase.length - 1]?.cumHours ?? 973
-
-  const calculatorTitle =
-    progress.targetLevel === 'B1'
-      ? `Plan d’étude vers B1 (~${hoursToB1} h)`
-      : progress.targetLevel === 'B2'
-        ? `Plan d’étude vers B2 (~${hoursToB2} h)`
-        : `Plan d’étude vers B1 (~${hoursToB1} h) et B2 (~${hoursToB2} h)`
 
   const goalPct = Math.min(
     100,
@@ -166,8 +130,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     e.target.value = ''
   }
 
-  const targetOutcomes = OUTCOMES_BY_TARGET[progress.targetLevel]
-
   return (
     <div className="space-y-4">
       {/* 1. Primary Action Card */}
@@ -175,10 +137,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="space-y-2.5 max-w-2xl">
           <div className="flex flex-wrap items-center gap-2">
             <span className="hanko-seal px-2.5 py-0.5 text-xs">
-              Cap {formatTargetGoal(progress.targetLevel)}
-            </span>
-            <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-[var(--bg-surface)]/80 text-[var(--indigo-aizome)] border border-[var(--border-subtle)]">
-              {formatExamForTarget('ja', progress.targetLevel)}
+              Japonais · Minato
             </span>
             <span className="text-xs font-medium text-[var(--text-ink-muted)]">
               Niveau actuel : {progress.currentLevel}
@@ -330,7 +289,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           >
             <span className="flex items-center gap-2 text-sm font-bold">
               <Target className="w-4 h-4 text-[var(--indigo-aizome)]" />
-              Objectifs & étapes A1 → {formatTargetGoal(progress.targetLevel)}
+              Étapes & objectifs du parcours
             </span>
             {showObjectives ? (
               <ChevronUp className="w-4 h-4 text-[var(--text-ink-muted)] shrink-0" />
@@ -342,48 +301,29 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {showObjectives && (
             <div className="px-5 pb-5 pt-2 border-t border-[var(--border-subtle)] space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
-                {targetOutcomes.map((item, idx) => (
+                {COURSE_OUTCOMES.map((text, idx) => (
                   <div key={idx} className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 text-[var(--matcha-ok)] shrink-0 mt-0.5" />
-                    <span className="leading-snug">
-                      {item.badge && (
-                        <span className="inline-block mr-1.5 px-1.5 py-0.2 rounded text-[10px] font-extrabold bg-[var(--indigo-soft)] text-[var(--indigo-aizome)]">
-                          {item.badge}
-                        </span>
-                      )}
-                      {item.text}
-                    </span>
+                    <span className="leading-snug">{text}</span>
                   </div>
                 ))}
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-                {FIVE_STEP_PATH.map((st) => {
-                  const isGoal = isLevelTargeted(st.level, progress.targetLevel)
-                  const isOptional = isLevelOptionalForTarget(st.level, progress.targetLevel)
-                  return (
-                    <button
-                      key={st.step}
-                      type="button"
-                      onClick={() => onNavigate(st.tab)}
-                      className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${
-                        isOptional ? 'opacity-60' : ''
-                      } ${
-                        isGoal
-                          ? 'border-[var(--indigo-aizome)] bg-[var(--indigo-soft)]/60'
-                          : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--indigo-aizome)]/40'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between text-[11px] font-bold">
-                        <span className="text-[var(--indigo-aizome)]">Étape {st.step}</span>
-                        <span className="text-[var(--text-ink-muted)] kpi-value">
-                          {isGoal ? 'Cible' : isOptional ? 'Optionnel' : st.hours}
-                        </span>
-                      </div>
-                      <div className="text-xs font-bold mt-1">{st.label}</div>
-                    </button>
-                  )
-                })}
+                {FIVE_STEP_PATH.map((st) => (
+                  <button
+                    key={st.step}
+                    type="button"
+                    onClick={() => onNavigate(st.tab)}
+                    className="p-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--indigo-aizome)]/40 text-left cursor-pointer transition-all"
+                  >
+                    <div className="flex items-center justify-between text-[11px] font-bold">
+                      <span className="text-[var(--indigo-aizome)]">Étape {st.step}</span>
+                      <span className="text-[var(--text-ink-muted)] kpi-value">{st.hours}</span>
+                    </div>
+                    <div className="text-xs font-bold mt-1">{st.label}</div>
+                  </button>
+                ))}
               </div>
 
               <div className="space-y-2 pt-1">
@@ -435,7 +375,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           >
             <span className="flex items-center gap-2 text-sm font-bold">
               <Calendar className="w-4 h-4 text-[var(--indigo-aizome)]" />
-              {calculatorTitle}
+              Plan d’étude & rythme quotidien (~{hoursTotal} h)
             </span>
             {showPlanner ? (
               <ChevronUp className="w-4 h-4 text-[var(--text-ink-muted)] shrink-0" />
@@ -446,26 +386,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
           {showPlanner && (
             <div className="px-5 pb-5 pt-2 border-t border-[var(--border-subtle)] space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs text-[var(--text-ink-muted)]">
-                  Jalons calculés selon les volumes horaires Minato et CECR
-                </span>
-                <div className="segmented-control" role="group" aria-label="Objectif du calculateur">
-                  {TARGET_LEVEL_OPTIONS.map((opt) => {
-                    const active = progress.targetLevel === opt.value
-                    return (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        onClick={() => onUpdateTargetLevel(opt.value)}
-                        aria-pressed={active}
-                        className={`segmented-pill ${active ? 'segmented-pill-active' : ''}`}
-                      >
-                        {opt.shortLabel}
-                      </button>
-                    )
-                  })}
-                </div>
+              <div className="text-xs text-[var(--text-ink-muted)]">
+                Jalons calculés selon les volumes horaires Minato et CECR
               </div>
 
               <div className="surface-muted p-4 space-y-2">
@@ -494,40 +416,30 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
 
               <div className="space-y-2">
-                {cumulativeByPhase.map(({ phase, cumHours, targetDate }) => {
-                  const isTarget = isLevelTargeted(phase.level, progress.targetLevel)
-                  const isOptional = isLevelOptionalForTarget(phase.level, progress.targetLevel)
-                  return (
-                    <div
-                      key={phase.id}
-                      className={`p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
-                        isOptional ? 'opacity-60' : ''
-                      } ${
-                        isTarget
-                          ? 'border-[var(--indigo-aizome)] bg-[var(--indigo-soft)]/50'
-                          : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]'
-                      }`}
-                    >
-                      <div>
-                        <div className="flex items-center gap-2 flex-wrap text-xs font-bold">
-                          <span className="px-2 py-0.5 rounded bg-[var(--bg-surface-muted)]">
-                            Phase {phase.phaseNumber} · {phase.level}
-                          </span>
-                          <span>{phase.title}</span>
-                        </div>
-                        <div className="text-xs text-[var(--text-ink-muted)] mt-0.5">
-                          +{phase.estimatedHours} h ({phase.jlptEquiv}) · {phase.studioCoverage}
-                        </div>
+                {cumulativeByPhase.map(({ phase, cumHours, targetDate }) => (
+                  <div
+                    key={phase.id}
+                    className="p-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                  >
+                    <div>
+                      <div className="flex items-center gap-2 flex-wrap text-xs font-bold">
+                        <span className="px-2 py-0.5 rounded bg-[var(--bg-surface-muted)]">
+                          Phase {phase.phaseNumber} · {phase.level}
+                        </span>
+                        <span>{phase.title}</span>
                       </div>
-                      <div className="sm:text-right text-xs shrink-0">
-                        <div className="font-bold text-[var(--indigo-aizome)]">{targetDate}</div>
-                        <div className="text-[11px] text-[var(--text-ink-muted)] kpi-value">
-                          {cumHours} h cumulées
-                        </div>
+                      <div className="text-xs text-[var(--text-ink-muted)] mt-0.5">
+                        +{phase.estimatedHours} h ({phase.jlptEquiv}) · {phase.studioCoverage}
                       </div>
                     </div>
-                  )
-                })}
+                    <div className="sm:text-right text-xs shrink-0">
+                      <div className="font-bold text-[var(--indigo-aizome)]">{targetDate}</div>
+                      <div className="text-[11px] text-[var(--text-ink-muted)] kpi-value">
+                        {cumHours} h cumulées
+                      </div>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           )}

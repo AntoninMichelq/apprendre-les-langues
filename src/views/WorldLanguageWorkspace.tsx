@@ -28,7 +28,6 @@ import type {
   AppSettings,
   NavTab,
   SrsQuality,
-  TargetLevel,
   UserAccount,
   UserProgress,
   WorldLangProgress,
@@ -37,13 +36,6 @@ import type {
 } from '../types'
 import { playTextSequence, speakText, stopSpeaking } from '../utils/speech'
 import { getSrsStats, isDue, previewIntervals } from '../utils/srs'
-import {
-  TARGET_LEVEL_OPTIONS,
-  formatExamForTarget,
-  formatTargetGoal,
-  isLevelOptionalForTarget,
-  isLevelTargeted,
-} from '../utils/targetGoal'
 
 interface WorldLanguageWorkspaceProps {
   pack: WorldLanguageCoursePack
@@ -60,7 +52,6 @@ interface WorldLanguageWorkspaceProps {
   onCompleteReading: (langId: WorldLanguageId, readingId: string) => void
   onAddVocabToSrs: (langId: WorldLanguageId, vocabId: string, label: string) => void
   onReviewSrsCard: (langId: WorldLanguageId, cardId: string, quality: SrsQuality) => void
-  onUpdateTargetLevel: (langId: WorldLanguageId, level: TargetLevel) => void
   onUpdateDailyGoal: (minutes: number) => void
   onRecordPractice: (minutes: number, xp: number) => void
 }
@@ -80,7 +71,6 @@ export const WorldLanguageWorkspace: React.FC<WorldLanguageWorkspaceProps> = ({
   onCompleteReading,
   onAddVocabToSrs,
   onReviewSrsCard,
-  onUpdateTargetLevel,
   onUpdateDailyGoal,
   onRecordPractice,
 }) => {
@@ -104,23 +94,15 @@ export const WorldLanguageWorkspace: React.FC<WorldLanguageWorkspaceProps> = ({
   // Immersion state
   const [selectedReadingId, setSelectedReadingId] = useState(pack.readings[0].id)
   const [showTransFr, setShowTransFr] = useState(false)
+  const [playingReadingIdx, setPlayingReadingIdx] = useState(-1)
+  const [isReadingPlaying, setIsReadingPlaying] = useState(false)
   const [readingAnswers, setReadingAnswers] = useState<Record<string, number>>({})
   const [readingSubmitted, setReadingSubmitted] = useState(false)
   const [showOutcomes, setShowOutcomes] = useState(false)
   const [showPlanner, setShowPlanner] = useState(false)
 
   const langMeta = STUDY_LANGUAGE_META[pack.id]
-  const hoursToB1 = useMemo(
-    () =>
-      pack.roadmapPhases
-        .filter((p) => p.level !== 'B2')
-        .reduce((sum, p) => sum + p.hours, 0),
-    [pack.roadmapPhases]
-  )
-  const hoursToB2 = pack.totalHoursToB2
-  const activeTargetHours = langProgress.targetLevel === 'B1' ? hoursToB1 : hoursToB2
-  const activeExamLabel = formatExamForTarget(pack.id, langProgress.targetLevel)
-  const targetLabel = formatTargetGoal(langProgress.targetLevel)
+  const hoursTotal = pack.totalHoursToB2
 
   useEffect(() => {
     stopSpeaking()
@@ -135,6 +117,8 @@ export const WorldLanguageWorkspace: React.FC<WorldLanguageWorkspaceProps> = ({
     setQuizSubmitted(false)
     setFlipped(false)
     setSelectedReadingId(pack.readings[0].id)
+    setPlayingReadingIdx(-1)
+    setIsReadingPlaying(false)
     setReadingAnswers({})
     setReadingSubmitted(false)
   }, [pack.id, pack.lessons, pack.readings, pack.scriptItems])
@@ -146,6 +130,14 @@ export const WorldLanguageWorkspace: React.FC<WorldLanguageWorkspaceProps> = ({
     setIsDialoguePlaying(false)
     setPlayingDialogueIdx(-1)
   }, [selectedLessonId])
+
+  useEffect(() => {
+    stopSpeaking()
+    setIsReadingPlaying(false)
+    setPlayingReadingIdx(-1)
+    setReadingAnswers({})
+    setReadingSubmitted(false)
+  }, [selectedReadingId])
 
   useEffect(() => () => stopSpeaking(), [])
 
@@ -203,12 +195,6 @@ export const WorldLanguageWorkspace: React.FC<WorldLanguageWorkspaceProps> = ({
       srsStats.total > 0 ? Math.round((srsStats.matureCount / srsStats.total) * 100) : 0
     const canDoPct =
       totalCanDo > 0 ? Math.round((langProgress.checkedCanDoIds.length / totalCanDo) * 100) : 0
-    const calculatorHeading =
-      langProgress.targetLevel === 'B1'
-        ? `Calendrier vers B1 (~${hoursToB1} h)`
-        : langProgress.targetLevel === 'B2'
-          ? `Calendrier vers B2 (~${hoursToB2} h)`
-          : `Calendrier vers B1 (~${hoursToB1} h) et B2 (~${hoursToB2} h)`
 
     return (
       <div className="space-y-4">
@@ -221,12 +207,10 @@ export const WorldLanguageWorkspace: React.FC<WorldLanguageWorkspaceProps> = ({
                 style={{ borderColor: langMeta.accentHex, color: langMeta.accentHex }}
               >
                 <span>{langMeta.scriptMonogram}</span>
-                <span>
-                  {pack.nameFr} · Cap {targetLabel}
-                </span>
+                <span>{pack.nameFr}</span>
               </span>
               <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-[var(--bg-surface)]/80 text-[var(--indigo-aizome)] border border-[var(--border-subtle)]">
-                {activeExamLabel}
+                {pack.officialPlatform.name}
               </span>
               <span className="text-xs font-medium text-[var(--text-ink-muted)]">
                 Niveau actuel : {langProgress.currentLevel}
@@ -381,7 +365,7 @@ export const WorldLanguageWorkspace: React.FC<WorldLanguageWorkspaceProps> = ({
             >
               <span className="flex items-center gap-2 text-sm font-bold">
                 <Target className="w-4 h-4 text-[var(--indigo-aizome)]" />
-                Objectifs & étapes A1 → {targetLabel} ({pack.nameFr})
+                Étapes du parcours ({pack.nameFr})
               </span>
               {showOutcomes ? (
                 <ChevronUp className="w-4 h-4 text-[var(--text-ink-muted)] shrink-0" />
@@ -410,8 +394,6 @@ export const WorldLanguageWorkspace: React.FC<WorldLanguageWorkspaceProps> = ({
                     const lessonForLevel = pack.lessons.find((l) => l.level === rp.level)
                     const isDone =
                       lessonForLevel && langProgress.completedLessonIds.includes(lessonForLevel.id)
-                    const isGoal = isLevelTargeted(rp.level, langProgress.targetLevel)
-                    const isOptional = isLevelOptionalForTarget(rp.level, langProgress.targetLevel)
                     return (
                       <button
                         key={rp.phase}
@@ -421,13 +403,9 @@ export const WorldLanguageWorkspace: React.FC<WorldLanguageWorkspaceProps> = ({
                           onNavigate('curriculum')
                         }}
                         className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${
-                          isOptional ? 'opacity-60' : ''
-                        } ${
                           isDone
                             ? 'border-[var(--matcha-ok)] bg-[var(--matcha-soft)]/50'
-                            : isGoal
-                              ? 'border-[var(--indigo-aizome)] bg-[var(--indigo-soft)]/60'
-                              : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--indigo-aizome)]/40'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--indigo-aizome)]/40'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-1 text-[11px] font-bold">
@@ -435,7 +413,7 @@ export const WorldLanguageWorkspace: React.FC<WorldLanguageWorkspaceProps> = ({
                             {rp.phase}. {rp.level}
                           </span>
                           <span className="text-[var(--text-ink-muted)] kpi-value">
-                            {isGoal ? 'Cible' : isOptional ? 'Optionnel' : `~${rp.hours}h`}
+                            ~{rp.hours}h
                           </span>
                         </div>
                         <div className="font-bold text-xs mt-1">{rp.title}</div>
@@ -447,7 +425,7 @@ export const WorldLanguageWorkspace: React.FC<WorldLanguageWorkspaceProps> = ({
             )}
           </section>
 
-          {/* Accordion 2: Calendrier & Source officielle */}
+          {/* Accordion 2: Rythme & Source officielle */}
           <section className="surface-card overflow-hidden">
             <button
               type="button"
@@ -457,7 +435,7 @@ export const WorldLanguageWorkspace: React.FC<WorldLanguageWorkspaceProps> = ({
             >
               <span className="flex items-center gap-2 text-sm font-bold">
                 <Calendar className="w-4 h-4 text-[var(--indigo-aizome)]" />
-                {calculatorHeading} & Source officielle
+                Rythme quotidien (~{hoursTotal} h) & Source officielle
               </span>
               {showPlanner ? (
                 <ChevronUp className="w-4 h-4 text-[var(--text-ink-muted)] shrink-0" />
@@ -469,28 +447,6 @@ export const WorldLanguageWorkspace: React.FC<WorldLanguageWorkspaceProps> = ({
             {showPlanner && (
               <div className="px-5 pb-5 pt-3 border-t border-[var(--border-subtle)] grid grid-cols-1 lg:grid-cols-12 gap-4">
                 <div className="lg:col-span-7 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-[var(--text-ink-muted)]">
-                      Objectif :
-                    </span>
-                    <div className="segmented-control" role="group" aria-label="Objectif du calendrier">
-                      {TARGET_LEVEL_OPTIONS.map((opt) => {
-                        const active = langProgress.targetLevel === opt.value
-                        return (
-                          <button
-                            key={opt.value}
-                            type="button"
-                            onClick={() => onUpdateTargetLevel(pack.id, opt.value)}
-                            aria-pressed={active}
-                            className={`segmented-pill ${active ? 'segmented-pill-active' : ''}`}
-                          >
-                            {opt.shortLabel}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </div>
-
                   <div className="surface-muted p-4 space-y-2.5">
                     <div className="flex justify-between text-xs font-semibold">
                       <span>Rythme quotidien partagé :</span>
@@ -509,32 +465,15 @@ export const WorldLanguageWorkspace: React.FC<WorldLanguageWorkspaceProps> = ({
                       aria-label="Rythme quotidien partagé en minutes"
                     />
                     <div className="text-xs text-[var(--text-ink-muted)] leading-relaxed">
-                      {langProgress.targetLevel === 'B1_B2' ? (
-                        <>
-                          À ce rythme : <strong>B1 (~{hoursToB1} h)</strong> en{' '}
-                          <strong className="kpi-value">
-                            {Math.ceil(hoursToB1 / hoursPerDay)} jours
-                          </strong>{' '}
-                          ({Math.round(hoursToB1 / hoursPerDay / 30)} mois), puis{' '}
-                          <strong>B2 (~{hoursToB2} h)</strong> en{' '}
-                          <strong className="kpi-value">
-                            {Math.ceil(hoursToB2 / hoursPerDay)} jours
-                          </strong>{' '}
-                          ({Math.round(hoursToB2 / hoursPerDay / 30)} mois).
-                        </>
-                      ) : (
-                        <>
-                          À ce rythme, vous atteignez{' '}
-                          <strong>
-                            {targetLabel} (~{activeTargetHours} h)
-                          </strong>{' '}
-                          en{' '}
-                          <strong className="kpi-value">
-                            {Math.ceil(activeTargetHours / hoursPerDay)} jours
-                          </strong>{' '}
-                          ({Math.round(activeTargetHours / hoursPerDay / 30)} mois).
-                        </>
-                      )}
+                      À ce rythme, vous complétez l’ensemble du parcours{' '}
+                      <strong>
+                        {pack.nameFr} (~{hoursTotal} h)
+                      </strong>{' '}
+                      en{' '}
+                      <strong className="kpi-value">
+                        {Math.ceil(hoursTotal / hoursPerDay)} jours
+                      </strong>{' '}
+                      ({Math.round(hoursTotal / hoursPerDay / 30)} mois).
                     </div>
                   </div>
                 </div>
@@ -693,6 +632,7 @@ export const WorldLanguageWorkspace: React.FC<WorldLanguageWorkspaceProps> = ({
                       rate: settings.ttsRate,
                     })
                   }
+                  aria-label="Écouter l'exemple"
                   className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] cursor-pointer"
                 >
                   <Volume2 className="w-4 h-4 text-[var(--indigo-aizome)]" />
@@ -777,10 +717,10 @@ export const WorldLanguageWorkspace: React.FC<WorldLanguageWorkspaceProps> = ({
             >
               {langMeta.scriptMonogram}
             </span>
-            <span>{pack.nameFr} · Parcours progressif A1 → B2</span>
+            <span>{pack.nameFr} · Parcours progressif</span>
           </h1>
           <p className="text-sm text-[var(--text-ink-muted)]">
-            4 paliers complets du CECR ({activeExamLabel}) avec dialogues audio, grammaire et validation à ≥ 60 %.
+            4 paliers complets du CECR (A1, A2, B1, B2) avec dialogues audio, grammaire et validation à ≥ 60 %.
           </p>
         </div>
 
@@ -1291,10 +1231,10 @@ export const WorldLanguageWorkspace: React.FC<WorldLanguageWorkspaceProps> = ({
             >
               {langMeta.scriptMonogram}
             </span>
-            <span>{pack.nameFr} · Grammaire essentielle A1 → B2</span>
+            <span>{pack.nameFr} · Grammaire essentielle</span>
           </h1>
           <p className="text-sm text-[var(--text-ink-muted)]">
-            8 structures fondamentales graduées de A1 jusqu’au niveau B2 ({activeExamLabel}).
+            8 structures fondamentales graduées sur les niveaux A1, A2, B1 et B2.
           </p>
         </div>
 
@@ -1330,6 +1270,7 @@ export const WorldLanguageWorkspace: React.FC<WorldLanguageWorkspaceProps> = ({
                     onClick={() =>
                       speakText(ex.native, pack.ttsLang, { rate: settings.ttsRate })
                     }
+                    aria-label="Écouter l'exemple"
                     className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] cursor-pointer"
                   >
                     <Volume2 className="w-4 h-4 text-[var(--indigo-aizome)]" />
@@ -1401,24 +1342,71 @@ export const WorldLanguageWorkspace: React.FC<WorldLanguageWorkspaceProps> = ({
                 </div>
                 <h2 className="text-xl font-extrabold">{currentReading.title}</h2>
               </div>
-              <button
-                type="button"
-                onClick={() => setShowTransFr((s) => !s)}
-                className="px-3 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-xs font-bold cursor-pointer"
-              >
-                {showTransFr ? 'Masquer FR' : 'Afficher traduction FR'}
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (isReadingPlaying) {
+                      stopSpeaking()
+                      setIsReadingPlaying(false)
+                      setPlayingReadingIdx(-1)
+                    } else {
+                      setIsReadingPlaying(true)
+                      playTextSequence(
+                        currentReading.paragraphs.map((p) => p.native),
+                        pack.ttsLang,
+                        settings.ttsRate,
+                        (idx) => setPlayingReadingIdx(idx),
+                        () => {
+                          setIsReadingPlaying(false)
+                          setPlayingReadingIdx(-1)
+                        }
+                      )
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--indigo-aizome)] text-white text-xs font-bold cursor-pointer"
+                >
+                  {isReadingPlaying ? (
+                    <>
+                      <Pause className="w-3.5 h-3.5" />
+                      Arrêter
+                    </>
+                  ) : (
+                    <>
+                      <Play className="w-3.5 h-3.5" />
+                      Lire tout le texte
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowTransFr((s) => !s)}
+                  className="px-3 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-xs font-bold cursor-pointer"
+                >
+                  {showTransFr ? 'Masquer FR' : 'Afficher traduction FR'}
+                </button>
+              </div>
             </div>
 
             {currentReading.paragraphs.map((p, idx) => (
-              <div key={idx} className="surface-muted p-4 space-y-1.5">
+              <div
+                key={idx}
+                className={`surface-muted p-4 space-y-1.5 transition-all ${
+                  playingReadingIdx === idx
+                    ? 'ring-2 ring-[var(--indigo-aizome)] bg-[var(--indigo-soft)]/50'
+                    : ''
+                }`}
+              >
                 <div className="flex items-start justify-between gap-2">
                   <div className="text-base font-semibold leading-relaxed">{p.native}</div>
                   <button
                     type="button"
-                    onClick={() =>
+                    onClick={() => {
+                      setIsReadingPlaying(false)
+                      setPlayingReadingIdx(-1)
                       speakText(p.native, pack.ttsLang, { rate: settings.ttsRate })
-                    }
+                    }}
+                    aria-label="Écouter le paragraphe"
                     className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] cursor-pointer shrink-0"
                   >
                     <Volume2 className="w-4 h-4 text-[var(--indigo-aizome)]" />
@@ -1541,44 +1529,28 @@ export const WorldLanguageWorkspace: React.FC<WorldLanguageWorkspaceProps> = ({
       <div className="surface-card p-5 space-y-3">
         <h3 className="text-base font-extrabold flex items-center gap-2">
           <Layers className="w-4 h-4 text-[var(--indigo-aizome)]" />
-          Feuille de route 0 → {targetLabel} ({activeTargetHours} h)
+          Feuille de route complète ({hoursTotal} h)
         </h3>
         <div className="space-y-2.5">
-          {pack.roadmapPhases.map((p) => {
-            const isTarget = isLevelTargeted(p.level, langProgress.targetLevel)
-            const isOptional = isLevelOptionalForTarget(p.level, langProgress.targetLevel)
-            return (
-              <div
-                key={p.phase}
-                className={`surface-muted p-4 flex items-start justify-between gap-3 ${
-                  isOptional ? 'opacity-60' : ''
-                } ${isTarget ? 'border-[var(--indigo-aizome)]/40' : ''}`}
-              >
-                <div>
-                  <div className="text-xs font-bold text-[var(--indigo-aizome)] flex items-center gap-2">
-                    <span>
-                      Phase {p.phase} · {p.level}
-                    </span>
-                    {isTarget && (
-                      <span className="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-[var(--indigo-aizome)] text-white">
-                        Objectif
-                      </span>
-                    )}
-                    {isOptional && (
-                      <span className="text-[10px] font-semibold text-[var(--text-ink-muted)]">
-                        Optionnel
-                      </span>
-                    )}
-                  </div>
-                  <div className="font-bold text-sm">{p.title}</div>
-                  <div className="text-xs text-[var(--text-ink-muted)] mt-0.5">{p.details}</div>
+          {pack.roadmapPhases.map((p) => (
+            <div
+              key={p.phase}
+              className="surface-muted p-4 flex items-start justify-between gap-3"
+            >
+              <div>
+                <div className="text-xs font-bold text-[var(--indigo-aizome)] flex items-center gap-2">
+                  <span>
+                    Phase {p.phase} · {p.level}
+                  </span>
                 </div>
-                <span className="hanko-seal px-2.5 py-0.5 text-xs shrink-0 kpi-value">
-                  ~{p.hours} h
-                </span>
+                <div className="font-bold text-sm">{p.title}</div>
+                <div className="text-xs text-[var(--text-ink-muted)] mt-0.5">{p.details}</div>
               </div>
-            )
-          })}
+              <span className="hanko-seal px-2.5 py-0.5 text-xs shrink-0 kpi-value">
+                ~{p.hours} h
+              </span>
+            </div>
+          ))}
         </div>
       </div>
     </div>

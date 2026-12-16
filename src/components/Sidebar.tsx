@@ -12,8 +12,7 @@ import {
   UserCircle2,
 } from 'lucide-react'
 import { STUDY_LANGUAGE_META } from '../data/worldLanguagesData'
-import type { NavTab, StudyLanguage, TargetLevel, UserAccount } from '../types'
-import { formatExamForTarget, formatTargetGoalShort } from '../utils/targetGoal'
+import type { NavTab, StudyLanguage, UserAccount } from '../types'
 
 interface NavItem {
   id: NavTab
@@ -53,7 +52,6 @@ interface SidebarProps {
   onGoHome: () => void
   activeTab: NavTab
   onSelectTab: (tab: NavTab) => void
-  targetLevel: TargetLevel
   dueCount: number
   activeAccount: UserAccount | null
   onOpenPlacement: () => void
@@ -66,7 +64,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onGoHome,
   activeTab,
   onSelectTab,
-  targetLevel,
   dueCount,
   activeAccount,
   onOpenPlacement,
@@ -107,7 +104,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {brandTitle}
               </div>
               <div className="text-[11px] text-[var(--text-ink-muted)] truncate mt-0.5">
-                {meta.nativeName} · {formatExamForTarget(activeLanguage, targetLevel)}
+                {meta.nativeName}
               </div>
             </div>
           </div>
@@ -224,7 +221,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </button>
 
           <div className="flex items-center justify-between text-[11px] font-medium text-[var(--text-ink-muted)] px-1">
-            <span>5 langues · Cap {formatTargetGoalShort(targetLevel)}</span>
+            <span>5 langues</span>
             <span className="font-mono-code text-[10px]">CECR</span>
           </div>
         </div>
